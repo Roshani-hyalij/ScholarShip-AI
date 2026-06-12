@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "ScholarShip AI"
+version = "1.0.0"
+id = "artifacts/scholarship-ai"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 19672
+
+[services.development]
+run = "pnpm --filter @workspace/scholarship-ai run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/scholarship-ai", "run", "build" ]
+publicDir = "artifacts/scholarship-ai/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "19672"
+BASE_PATH = "/"

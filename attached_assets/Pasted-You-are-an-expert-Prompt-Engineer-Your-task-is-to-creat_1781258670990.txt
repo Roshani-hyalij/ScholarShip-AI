@@ -1,0 +1,62 @@
+You are an expert Prompt Engineer. Your task is to create a detailed, structured prompt for an AI to build a complete, modern, AI-powered scholarship discovery platform called ScholarShip AI. The platform targets Indian students and must include all specified features, design elements, and interactive components. Follow the structure below precisely.
+Platform Overview
+
+Purpose: Help Indian students discover scholarships, government schemes, financial aid, grants, fellowships, and education support.
+Personalization: Based on state, income, category, gender, education level, course type, and student profile.
+Data: Use realistic sample data for India (e.g., states, income brackets, categories like SC/ST/OBC).
+
+Design Specifications
+
+Theme: Education + AI, premium modern.
+Colors: Primary blue, white, soft gradients.
+Effects: Glassmorphism, soft shadows, rounded cards, smooth animations, hover effects, floating elements.
+Navigation: Sticky bar with logo 'ScholarShip AI', menu items (Home, Scholarships, Government Schemes, Eligibility Checker, Resources, Dashboard, Contact), right side (Dark Mode Toggle, Login Button).
+
+Page-by-Page Requirements
+1. Home Page
+
+Hero Section: Headline 'Find Scholarships & Government Schemes in Seconds', subheadline 'Get personalized... powered by AI.', buttons 'Find My Scholarship' and 'Explore Schemes', modern AI education illustration.
+Features Section: Animated cards for Scholarship Finder, Government Scheme Finder, Eligibility Checker, Application Guide.
+Statistics Section: Animated counters for '10,000+ Scholarships', '500+ Government Schemes', '1 Million+ Students Supported', '28 States Covered'.
+Testimonials: Carousel with student photo, name, state, review.
+FAQ Section: Accordion style with questions (How do scholarships work? Who can apply? What documents are required? How do government schemes help students?).
+
+2. Scholarship Finder
+
+Filters: Education Level, State, Category, Family Income, Gender, Course Type.
+Search: Text search functionality.
+Sorting: By Latest, Highest Amount, Deadline.
+Cards: Scholarship Name, Amount, Eligibility, Deadline, Category, Apply Button, Bookmark Button.
+
+3. Government Scheme Finder
+
+Filters: State, Education Level, Family Income, Student Type.
+Cards: Scheme Name, Benefits, Eligibility, Required Documents, Deadline.
+
+4. Eligibility Checker
+
+Interactive Questionnaire: State, Age, Gender, Category, Income, Education Level, Student Type.
+Results: Eligible Programs, Partially Eligible Programs, Not Eligible Programs, with Match Percentage, Progress Bar, Recommendation Cards.
+
+5. Resources Page
+
+Knowledge Hub: Articles (How to Apply for Scholarships, Common Scholarship Mistakes, Required Documents Checklist, Scholarship Interview Tips, Education Loan Guide, Government Education Schemes Explained).
+Search: Search functionality for articles.
+
+6. Student Dashboard
+
+Sections: Saved Scholarships, Saved Schemes, Upcoming Deadlines, Application Tracker, Profile Summary, Recent Activity.
+
+7. Bookmark System
+
+Functionality: Save scholarships and schemes, display in dashboard.
+
+8. Deadline Reminder System
+
+Tracking: Scholarship and scheme deadlines.
+Display: Days Remaining, Upcoming Alerts, dashboard widgets.
+
+9. Contact Page
+
+Form: Name, Email, Subject, Message.
+Info: Email support@scholarshipai.in, social media icons, Google Map placeholder.

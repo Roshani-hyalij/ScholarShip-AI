@@ -1,0 +1,32 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "Le7WqKnF-fHqbV65G-WZw"
+uri = "file://artifacts/scholarship-ai/src/assets/hero-illustration.png"
+type = "image"
+title = "Abstract AI education blue illustration"
+
+[[generated]]
+id = "Z2YYE27qGvJWnlZ8ZjC-z"
+uri = "file://artifacts/scholarship-ai/src/assets/student-1.png"
+type = "image"
+title = "Student testimonial portrait 1"
+
+[[generated]]
+id = "VahVBO_khf0bEf2korQ_9"
+uri = "file://artifacts/scholarship-ai/src/assets/student-2.png"
+type = "image"
+title = "Student testimonial portrait 2"
+
+[[generated]]
+id = "PTE4jySqW4KYc4e8DwxmL"
+uri = "file://artifacts/scholarship-ai/src/assets/student-3.png"
+type = "image"
+title = "Student testimonial portrait 3"
+
+[[generated]]
+id = "8F60Ka9J-_ivSfOd27ANi"
+uri = "file://artifacts/scholarship-ai/src/assets/student-4.png"
+type = "image"
+title = "Student testimonial portrait 4"
