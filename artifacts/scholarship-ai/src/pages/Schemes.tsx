@@ -1,5 +1,4 @@
 import { useState, useMemo } from "react";
-import { Link } from "wouter";
 import { motion } from "framer-motion";
 import { Search, Heart, MapPin, Landmark, Banknote, CalendarClock, Filter, ShieldCheck, ExternalLink } from "lucide-react";
 import { Input } from "@/components/ui/input";
@@ -7,8 +6,9 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { SCHEMES } from "@/data/schemes";
+import { SCHEMES, Scheme } from "@/data/schemes";
 import { useBookmarks } from "@/hooks/useBookmarks";
+import { SchemeDetailModal } from "@/components/SchemeDetailModal";
 import { formatDistanceToNow, parseISO } from "date-fns";
 
 const STATES = ["Central", "Madhya Pradesh", "West Bengal", "Gujarat", "Jharkhand"];
@@ -18,8 +18,10 @@ export default function Schemes() {
   const [search, setSearch] = useState("");
   const [stateFilter, setStateFilter] = useState("All");
   const [typeFilter, setTypeFilter] = useState("All");
+  const [selectedScheme, setSelectedScheme] = useState<Scheme | null>(null);
+  const [detailOpen, setDetailOpen] = useState(false);
 
-  const { bookmarks, toggleBookmark, isBookmarked } = useBookmarks("scheme-bookmarks");
+  const { toggleBookmark, isBookmarked } = useBookmarks("scheme-bookmarks");
 
   const filteredData = useMemo(() => {
     let result = SCHEMES;
@@ -38,6 +40,16 @@ export default function Schemes() {
     return result;
   }, [search, stateFilter, typeFilter]);
 
+  function openDetail(scheme: Scheme) {
+    setSelectedScheme(scheme);
+    setDetailOpen(true);
+  }
+
+  function handleOfficialPortal(e: React.MouseEvent) {
+    e.stopPropagation();
+    window.open("https://scholarships.gov.in", "_blank", "noopener,noreferrer");
+  }
+
   return (
     <div className="container max-w-7xl mx-auto px-4 py-8 md:py-12">
       <div className="mb-10 space-y-4">
@@ -53,11 +65,12 @@ export default function Schemes() {
         <div className="w-full lg:w-64 shrink-0 space-y-6 lg:sticky lg:top-24">
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            <Input 
-              placeholder="Search schemes..." 
+            <Input
+              placeholder="Search schemes..."
               className="pl-9 bg-card"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
+              data-testid="input-search-schemes"
             />
           </div>
 
@@ -65,11 +78,11 @@ export default function Schemes() {
             <div className="flex items-center gap-2 font-semibold pb-2 border-b border-border">
               <Filter className="w-4 h-4" /> Filters
             </div>
-            
+
             <div className="space-y-2">
               <label className="text-sm font-medium">State / Central</label>
               <Select value={stateFilter} onValueChange={setStateFilter}>
-                <SelectTrigger><SelectValue placeholder="All Jurisdictions" /></SelectTrigger>
+                <SelectTrigger data-testid="select-schemes-state"><SelectValue placeholder="All Jurisdictions" /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="All">All Jurisdictions</SelectItem>
                   {STATES.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}
@@ -80,14 +93,14 @@ export default function Schemes() {
             <div className="space-y-2">
               <label className="text-sm font-medium">Scheme Type</label>
               <Select value={typeFilter} onValueChange={setTypeFilter}>
-                <SelectTrigger><SelectValue placeholder="All Types" /></SelectTrigger>
+                <SelectTrigger data-testid="select-schemes-type"><SelectValue placeholder="All Types" /></SelectTrigger>
                 <SelectContent>
                   {TYPES.map(t => <SelectItem key={t} value={t}>{t}</SelectItem>)}
                 </SelectContent>
               </Select>
             </div>
 
-            <Button variant="ghost" className="w-full mt-2" onClick={() => {
+            <Button variant="ghost" className="w-full mt-2" data-testid="button-clear-scheme-filters" onClick={() => {
               setSearch(""); setStateFilter("All"); setTypeFilter("All");
             }}>
               Clear Filters
@@ -118,16 +131,17 @@ export default function Schemes() {
                             </div>
                             <h3 className="text-xl font-bold group-hover:text-primary transition-colors">{scheme.name}</h3>
                           </div>
-                          <Button 
-                            variant="ghost" 
-                            size="icon" 
+                          <Button
+                            variant="ghost"
+                            size="icon"
                             className="shrink-0 -mt-2 -mr-2 hover:bg-transparent"
                             onClick={() => toggleBookmark(scheme.id)}
+                            data-testid={`button-bookmark-scheme-${scheme.id}`}
                           >
                             <Heart className={`w-5 h-5 transition-colors ${isBookmarked(scheme.id) ? "fill-primary text-primary" : "text-muted-foreground hover:text-primary"}`} />
                           </Button>
                         </div>
-                        
+
                         <div className="p-3 bg-secondary/50 rounded-lg border border-border/50 flex items-start gap-3">
                           <Banknote className="w-5 h-5 text-primary shrink-0 mt-0.5" />
                           <div>
@@ -145,7 +159,7 @@ export default function Schemes() {
                           </Badge>
                           {scheme.deadline !== "Rolling" && (
                             <Badge variant="outline" className="text-muted-foreground border-amber-200 text-amber-700 dark:border-amber-900/50 dark:text-amber-500 bg-amber-50 dark:bg-amber-950/20">
-                              <CalendarClock className="w-3 h-3 mr-1" /> 
+                              <CalendarClock className="w-3 h-3 mr-1" />
                               Ends in {formatDistanceToNow(parseISO(scheme.deadline))}
                             </Badge>
                           )}
@@ -155,17 +169,28 @@ export default function Schemes() {
                             </Badge>
                           )}
                         </div>
-                        
+
                         <p className="text-sm text-muted-foreground line-clamp-2 leading-relaxed">
                           {scheme.description}
                         </p>
                       </div>
-                      
+
                       <div className="md:w-48 flex flex-col justify-end gap-3 shrink-0 pt-4 md:pt-0 border-t md:border-t-0 md:border-l border-border md:pl-6">
-                        <Button className="w-full font-semibold shadow-sm group/btn">
+                        <Button
+                          className="w-full font-semibold shadow-sm group/btn"
+                          onClick={handleOfficialPortal}
+                          data-testid={`button-portal-${scheme.id}`}
+                        >
                           Official Portal <ExternalLink className="w-4 h-4 ml-2 opacity-50 group-hover/btn:opacity-100 transition-opacity" />
                         </Button>
-                        <Button variant="outline" className="w-full">Eligibility Details</Button>
+                        <Button
+                          variant="outline"
+                          className="w-full"
+                          onClick={() => openDetail(scheme)}
+                          data-testid={`button-eligibility-${scheme.id}`}
+                        >
+                          Eligibility Details
+                        </Button>
                       </div>
                     </div>
                   </CardContent>
@@ -184,6 +209,12 @@ export default function Schemes() {
           </div>
         </div>
       </div>
+
+      <SchemeDetailModal
+        scheme={selectedScheme}
+        open={detailOpen}
+        onOpenChange={setDetailOpen}
+      />
     </div>
   );
 }

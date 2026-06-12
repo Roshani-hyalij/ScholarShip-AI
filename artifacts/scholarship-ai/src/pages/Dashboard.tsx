@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useBookmarks } from "@/hooks/useBookmarks";
 import { SCHOLARSHIPS } from "@/data/scholarships";
 import { SCHEMES } from "@/data/schemes";
@@ -5,12 +6,14 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
-import { CalendarClock, MapPin, ExternalLink, Bookmark, CheckCircle2, Clock, FileText, BellRing, Settings, GraduationCap } from "lucide-react";
-import { formatDistanceToNow, parseISO } from "date-fns";
+import { CalendarClock, ExternalLink, Bookmark, CheckCircle2, Clock, FileText, BellRing, Settings, GraduationCap } from "lucide-react";
+import { EditProfileModal, getStoredProfile } from "@/components/EditProfileModal";
 
 export default function Dashboard() {
   const { bookmarks: schBookmarks, toggleBookmark: toggleSchBookmark } = useBookmarks("scholarship-bookmarks");
   const { bookmarks: schemeBookmarks, toggleBookmark: toggleSchemeBookmark } = useBookmarks("scheme-bookmarks");
+  const [editProfileOpen, setEditProfileOpen] = useState(false);
+  const [profile, setProfile] = useState(getStoredProfile);
 
   const savedScholarships = SCHOLARSHIPS.filter(s => schBookmarks.includes(s.id));
   const savedSchemes = SCHEMES.filter(s => schemeBookmarks.includes(s.id));
@@ -22,7 +25,7 @@ export default function Dashboard() {
   ];
 
   const getStatusColor = (status: string) => {
-    switch(status) {
+    switch (status) {
       case "Selected": return "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-500 border-green-200 dark:border-green-800";
       case "Under Review": return "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-500 border-blue-200 dark:border-blue-800";
       default: return "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-500 border-amber-200 dark:border-amber-800";
@@ -30,18 +33,24 @@ export default function Dashboard() {
   };
 
   const getStatusIcon = (status: string) => {
-    switch(status) {
+    switch (status) {
       case "Selected": return <CheckCircle2 className="w-3 h-3 mr-1" />;
       case "Under Review": return <Clock className="w-3 h-3 mr-1" />;
       default: return <FileText className="w-3 h-3 mr-1" />;
     }
   };
 
-  // Generate upcoming deadlines
-  const deadlines = [...savedScholarships.map(s => ({...s, type: 'Scholarship'})), ...savedSchemes.map(s => ({...s, type: 'Scheme'}))]
+  const deadlines = [...savedScholarships.map(s => ({ ...s, type: 'Scholarship' })), ...savedSchemes.map(s => ({ ...s, type: 'Scheme' }))]
     .filter(item => item.deadline !== "Rolling")
     .sort((a, b) => new Date(a.deadline).getTime() - new Date(b.deadline).getTime())
     .slice(0, 5);
+
+  const initials = profile.name
+    .split(" ")
+    .map(w => w[0])
+    .join("")
+    .toUpperCase()
+    .slice(0, 2);
 
   return (
     <div className="container max-w-7xl mx-auto px-4 py-8 md:py-12">
@@ -50,14 +59,20 @@ export default function Dashboard() {
           <h1 className="text-3xl font-bold tracking-tight">Student Dashboard</h1>
           <p className="text-muted-foreground mt-1">Manage your saved items and track your applications.</p>
         </div>
-        <Button variant="outline"><Settings className="w-4 h-4 mr-2"/> Edit Profile</Button>
+        <Button
+          variant="outline"
+          onClick={() => setEditProfileOpen(true)}
+          data-testid="button-edit-profile"
+        >
+          <Settings className="w-4 h-4 mr-2" /> Edit Profile
+        </Button>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        
+
         {/* Left Column - Main Content */}
         <div className="lg:col-span-2 space-y-6">
-          
+
           {/* Applications Tracker */}
           <Card>
             <CardHeader className="pb-3 border-b border-border/50">
@@ -104,9 +119,13 @@ export default function Dashboard() {
                         </div>
                       </div>
                       <div className="flex items-center gap-2 shrink-0">
-                        <Button size="sm" variant="outline" onClick={() => toggleSchBookmark(s.id)}>Remove</Button>
-                        <Button size="sm" asChild>
-                          <Link href="/scholarships">Apply <ExternalLink className="w-3 h-3 ml-1" /></Link>
+                        <Button size="sm" variant="outline" onClick={() => toggleSchBookmark(s.id)} data-testid={`button-remove-sch-${s.id}`}>Remove</Button>
+                        <Button
+                          size="sm"
+                          onClick={() => window.open(s.applyLink && s.applyLink !== "#" ? s.applyLink : "https://scholarships.gov.in", "_blank", "noopener,noreferrer")}
+                          data-testid={`button-apply-saved-${s.id}`}
+                        >
+                          Apply <ExternalLink className="w-3 h-3 ml-1" />
                         </Button>
                       </div>
                     </div>
@@ -145,9 +164,13 @@ export default function Dashboard() {
                         </div>
                       </div>
                       <div className="flex items-center gap-2 shrink-0">
-                        <Button size="sm" variant="outline" onClick={() => toggleSchemeBookmark(s.id)}>Remove</Button>
-                        <Button size="sm" asChild>
-                          <Link href="/schemes">Apply <ExternalLink className="w-3 h-3 ml-1" /></Link>
+                        <Button size="sm" variant="outline" onClick={() => toggleSchemeBookmark(s.id)} data-testid={`button-remove-scheme-${s.id}`}>Remove</Button>
+                        <Button
+                          size="sm"
+                          onClick={() => window.open("https://scholarships.gov.in", "_blank", "noopener,noreferrer")}
+                          data-testid={`button-apply-saved-scheme-${s.id}`}
+                        >
+                          Apply <ExternalLink className="w-3 h-3 ml-1" />
                         </Button>
                       </div>
                     </div>
@@ -167,7 +190,7 @@ export default function Dashboard() {
 
         {/* Right Column - Widgets */}
         <div className="space-y-6">
-          
+
           {/* Profile Summary */}
           <Card className="bg-primary text-primary-foreground border-transparent overflow-hidden relative">
             <div className="absolute top-0 right-0 p-4 opacity-10">
@@ -175,21 +198,41 @@ export default function Dashboard() {
             </div>
             <CardContent className="p-6 relative z-10">
               <div className="w-16 h-16 bg-white/20 rounded-full flex items-center justify-center text-xl font-bold mb-4 backdrop-blur-sm">
-                RS
+                {initials}
               </div>
-              <h3 className="text-2xl font-bold mb-1">Rahul Sharma</h3>
-              <p className="text-primary-foreground/80 text-sm mb-6">B.Tech Computer Science • Maharashtra</p>
-              
+              <h3 className="text-2xl font-bold mb-1">{profile.name}</h3>
+              <p className="text-primary-foreground/80 text-sm mb-6">
+                {profile.courseType} • {profile.state}
+              </p>
+
               <div className="grid grid-cols-2 gap-4 pt-4 border-t border-white/20">
                 <div>
-                  <p className="text-xs text-primary-foreground/70 uppercase tracking-wider font-semibold">Eligibility</p>
-                  <p className="font-medium">OBC Category</p>
+                  <p className="text-xs text-primary-foreground/70 uppercase tracking-wider font-semibold">Category</p>
+                  <p className="font-medium">{profile.category}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-primary-foreground/70 uppercase tracking-wider font-semibold">Match Score</p>
-                  <p className="font-medium">85% Profile Complete</p>
+                  <p className="text-xs text-primary-foreground/70 uppercase tracking-wider font-semibold">Education</p>
+                  <p className="font-medium">{profile.educationLevel}</p>
+                </div>
+                <div>
+                  <p className="text-xs text-primary-foreground/70 uppercase tracking-wider font-semibold">Income Range</p>
+                  <p className="font-medium text-sm">₹{profile.incomeRange}</p>
+                </div>
+                <div>
+                  <p className="text-xs text-primary-foreground/70 uppercase tracking-wider font-semibold">Gender</p>
+                  <p className="font-medium">{profile.gender}</p>
                 </div>
               </div>
+
+              <Button
+                variant="secondary"
+                size="sm"
+                className="mt-5 w-full bg-white/15 hover:bg-white/25 text-primary-foreground border-transparent"
+                onClick={() => setEditProfileOpen(true)}
+                data-testid="button-edit-profile-card"
+              >
+                <Settings className="w-3.5 h-3.5 mr-1.5" /> Edit Profile
+              </Button>
             </CardContent>
           </Card>
 
@@ -222,11 +265,12 @@ export default function Dashboard() {
                           </p>
                         </div>
                       </div>
-                    )
+                    );
                   })}
                 </div>
               ) : (
                 <div className="p-6 text-center text-muted-foreground text-sm">
+                  <CalendarClock className="w-8 h-8 mx-auto mb-2 opacity-20" />
                   No upcoming deadlines from your saved items.
                 </div>
               )}
@@ -235,6 +279,12 @@ export default function Dashboard() {
 
         </div>
       </div>
+
+      <EditProfileModal
+        open={editProfileOpen}
+        onOpenChange={setEditProfileOpen}
+        onSave={setProfile}
+      />
     </div>
   );
 }
