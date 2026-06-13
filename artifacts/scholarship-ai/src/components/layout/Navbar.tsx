@@ -47,7 +47,7 @@ export function Navbar() {
                 </motion.div>
               </motion.div>
               <motion.span
-                className="hidden font-bold sm:inline-block text-xl"
+                className="font-bold text-base sm:text-xl"
                 initial={{ opacity: 0, x: -8 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: 0.4, delay: 0.2 }}
