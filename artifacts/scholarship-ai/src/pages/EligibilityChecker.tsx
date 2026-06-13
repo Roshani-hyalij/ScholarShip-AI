@@ -40,6 +40,7 @@ export default function EligibilityChecker() {
     partial: any[];
     notEligible: any[];
   } | null>(null);
+  const [isCalculating, setIsCalculating] = useState(false);
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
@@ -147,32 +148,73 @@ export default function EligibilityChecker() {
   };
 
   const onSubmit = (data: FormValues) => {
-    const evaluatedScholarships = SCHOLARSHIPS.map(s => calculateMatch(s, data, true));
-    const evaluatedSchemes = SCHEMES.map(s => calculateMatch(s, data, false));
+    setIsCalculating(true);
+    setTimeout(() => {
+      const evaluatedScholarships = SCHOLARSHIPS.map(s => calculateMatch(s, data, true));
+      const evaluatedSchemes = SCHEMES.map(s => calculateMatch(s, data, false));
 
-    const allEvaluated = [...evaluatedScholarships, ...evaluatedSchemes].sort((a, b) => b.percentage - a.percentage);
+      const allEvaluated = [...evaluatedScholarships, ...evaluatedSchemes].sort((a, b) => b.percentage - a.percentage);
 
-    const eligible = allEvaluated.filter(e => e.percentage === 100);
-    const partial = allEvaluated.filter(e => e.percentage >= 50 && e.percentage < 100);
-    const notEligible = allEvaluated.filter(e => e.percentage < 50);
+      const eligible = allEvaluated.filter(e => e.percentage === 100);
+      const partial = allEvaluated.filter(e => e.percentage >= 50 && e.percentage < 100);
+      const notEligible = allEvaluated.filter(e => e.percentage < 50);
 
-    setResults({ eligible, partial, notEligible });
+      setIsCalculating(false);
+      setResults({ eligible, partial, notEligible });
+    }, 900);
   };
 
   return (
     <div className="container max-w-4xl mx-auto px-4 py-12 md:py-20">
-      <div className="text-center max-w-2xl mx-auto mb-12">
+      <motion.div
+        className="text-center max-w-2xl mx-auto mb-12"
+        initial={{ opacity: 0, y: 16 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4 }}
+      >
         <h1 className="text-3xl md:text-5xl font-bold tracking-tight mb-4">Eligibility Checker</h1>
         <p className="text-lg text-muted-foreground">Answer a few quick questions and let our AI engine match you with the perfect scholarships and government schemes.</p>
-      </div>
+      </motion.div>
 
-      {!results ? (
+      {isCalculating ? (
+        <motion.div
+          className="flex flex-col items-center justify-center py-24 space-y-6"
+          initial={{ opacity: 0, scale: 0.95 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.3 }}
+        >
+          <div className="relative w-20 h-20">
+            <motion.div
+              className="absolute inset-0 rounded-full border-4 border-primary/20"
+            />
+            <motion.div
+              className="absolute inset-0 rounded-full border-4 border-primary border-t-transparent"
+              animate={{ rotate: 360 }}
+              transition={{ duration: 0.9, repeat: Infinity, ease: "linear" }}
+            />
+          </div>
+          <div className="text-center space-y-2">
+            <p className="text-xl font-semibold">Analyzing your profile...</p>
+            <p className="text-muted-foreground text-sm">Matching across 15,000+ scholarships and 500+ government schemes</p>
+          </div>
+          <div className="flex gap-1.5">
+            {[0, 1, 2].map(i => (
+              <motion.div
+                key={i}
+                className="w-2 h-2 rounded-full bg-primary"
+                animate={{ opacity: [0.3, 1, 0.3] }}
+                transition={{ duration: 1, repeat: Infinity, delay: i * 0.25 }}
+              />
+            ))}
+          </div>
+        </motion.div>
+      ) : !results ? (
         <Card className="border-none shadow-xl bg-card/50 backdrop-blur-sm relative overflow-hidden">
           <div className="absolute top-0 left-0 w-full h-1 bg-muted">
             <motion.div 
               className="h-full bg-primary"
               initial={{ width: 0 }}
-              animate={{ width: `\${progress}%` }}
+              animate={{ width: `${progress}%` }}
               transition={{ duration: 0.3 }}
             />
           </div>

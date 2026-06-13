@@ -1,7 +1,8 @@
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-import { Mail, Phone, MapPin, Send, Linkedin } from "lucide-react";
+import { motion } from "framer-motion";
+import { Mail, Phone, MapPin, Send, Linkedin, ExternalLink } from "lucide-react";
 import { SiX, SiInstagram, SiYoutube } from "react-icons/si";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -43,14 +44,24 @@ export default function Contact() {
 
   return (
     <div className="container max-w-7xl mx-auto px-4 py-12 md:py-20">
-      <div className="text-center max-w-2xl mx-auto mb-16">
+      <motion.div
+        className="text-center max-w-2xl mx-auto mb-16"
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4 }}
+      >
         <h1 className="text-3xl md:text-5xl font-bold tracking-tight mb-4">Get in Touch</h1>
         <p className="text-lg text-muted-foreground">Have questions about a scholarship or need help navigating the platform? Our team is here to help.</p>
-      </div>
+      </motion.div>
 
       <div className="grid lg:grid-cols-3 gap-8 md:gap-12">
         {/* Contact Info */}
-        <div className="space-y-8">
+        <motion.div
+          className="space-y-8"
+          initial={{ opacity: 0, x: -24 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: 0.4, delay: 0.1 }}
+        >
           <Card className="bg-primary text-primary-foreground border-transparent">
             <CardContent className="p-8 space-y-8">
               <h3 className="text-2xl font-bold mb-6">Contact Information</h3>
@@ -109,10 +120,15 @@ export default function Contact() {
               </div>
             </CardContent>
           </Card>
-        </div>
+        </motion.div>
 
         {/* Contact Form */}
-        <div className="lg:col-span-2">
+        <motion.div
+          className="lg:col-span-2"
+          initial={{ opacity: 0, x: 24 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: 0.4, delay: 0.15 }}
+        >
           <Card className="h-full border-border/50 shadow-lg bg-card/50 backdrop-blur-sm">
             <CardContent className="p-8">
               <Form {...form}>
@@ -195,19 +211,40 @@ export default function Contact() {
               </Form>
             </CardContent>
           </Card>
-        </div>
+        </motion.div>
       </div>
       
       {/* Map Placeholder */}
-      <div className="mt-16 w-full h-[400px] bg-muted/30 rounded-2xl border border-border flex items-center justify-center relative overflow-hidden group">
+      <motion.div
+        className="mt-16 w-full h-[400px] bg-muted/30 rounded-2xl border border-border flex items-center justify-center relative overflow-hidden group cursor-pointer"
+        initial={{ opacity: 0, y: 30 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, margin: "-60px" }}
+        transition={{ duration: 0.5 }}
+        onClick={() => window.open("https://www.google.com/maps/search/?api=1&query=Connaught+Place,+New+Delhi,+110001,+India", "_blank", "noopener,noreferrer")}
+      >
         <div className="absolute inset-0 opacity-[0.03] dark:opacity-[0.05] pointer-events-none" style={{ backgroundImage: 'radial-gradient(circle at 2px 2px, currentColor 1px, transparent 0)', backgroundSize: '24px 24px' }}></div>
-        <div className="text-center p-6 bg-background/80 backdrop-blur-sm rounded-xl border border-border/50 shadow-sm max-w-sm mx-auto">
+        <motion.div
+          className="text-center p-6 bg-background/80 backdrop-blur-sm rounded-xl border border-border/50 shadow-sm max-w-sm mx-auto"
+          whileHover={{ scale: 1.03 }}
+          transition={{ duration: 0.2 }}
+        >
           <MapPin className="w-10 h-10 text-primary mx-auto mb-3 opacity-80" />
           <h4 className="font-semibold text-lg mb-1">ScholarShip AI Headquarters</h4>
           <p className="text-muted-foreground text-sm">Connaught Place, New Delhi</p>
-          <Button variant="outline" className="mt-4 w-full" disabled>Open in Maps</Button>
-        </div>
-      </div>
+          <Button
+            variant="outline"
+            className="mt-4 w-full"
+            onClick={(e) => {
+              e.stopPropagation();
+              window.open("https://www.google.com/maps/search/?api=1&query=Connaught+Place,+New+Delhi,+110001,+India", "_blank", "noopener,noreferrer");
+            }}
+            data-testid="button-open-maps"
+          >
+            Open in Maps <ExternalLink className="w-3.5 h-3.5 ml-1.5" />
+          </Button>
+        </motion.div>
+      </motion.div>
     </div>
   );
 }

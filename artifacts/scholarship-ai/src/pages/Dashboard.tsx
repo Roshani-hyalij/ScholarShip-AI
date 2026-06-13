@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { motion } from "framer-motion";
 import { useBookmarks } from "@/hooks/useBookmarks";
 import { SCHOLARSHIPS } from "@/data/scholarships";
 import { SCHEMES } from "@/data/schemes";
@@ -14,6 +15,11 @@ export default function Dashboard() {
   const { bookmarks: schemeBookmarks, toggleBookmark: toggleSchemeBookmark } = useBookmarks("scheme-bookmarks");
   const [editProfileOpen, setEditProfileOpen] = useState(false);
   const [profile, setProfile] = useState(getStoredProfile);
+
+  const cardVariants = {
+    hidden: { opacity: 0, y: 20 },
+    visible: (i: number) => ({ opacity: 1, y: 0, transition: { duration: 0.35, delay: i * 0.08, ease: "easeOut" } }),
+  };
 
   const savedScholarships = SCHOLARSHIPS.filter(s => schBookmarks.includes(s.id));
   const savedSchemes = SCHEMES.filter(s => schemeBookmarks.includes(s.id));
@@ -74,6 +80,12 @@ export default function Dashboard() {
         <div className="lg:col-span-2 space-y-6">
 
           {/* Applications Tracker */}
+          <motion.div
+            custom={0}
+            variants={cardVariants}
+            initial="hidden"
+            animate="visible"
+          >
           <Card>
             <CardHeader className="pb-3 border-b border-border/50">
               <CardTitle className="text-lg">Application Tracker</CardTitle>
@@ -95,8 +107,10 @@ export default function Dashboard() {
               </div>
             </CardContent>
           </Card>
+          </motion.div>
 
           {/* Saved Scholarships */}
+          <motion.div custom={1} variants={cardVariants} initial="hidden" animate="visible">
           <Card>
             <CardHeader className="pb-3 border-b border-border/50 flex flex-row items-center justify-between">
               <div>
@@ -140,8 +154,10 @@ export default function Dashboard() {
               )}
             </CardContent>
           </Card>
+          </motion.div>
 
           {/* Saved Schemes */}
+          <motion.div custom={2} variants={cardVariants} initial="hidden" animate="visible">
           <Card>
             <CardHeader className="pb-3 border-b border-border/50 flex flex-row items-center justify-between">
               <div>
@@ -185,6 +201,7 @@ export default function Dashboard() {
               )}
             </CardContent>
           </Card>
+          </motion.div>
 
         </div>
 
@@ -192,6 +209,7 @@ export default function Dashboard() {
         <div className="space-y-6">
 
           {/* Profile Summary */}
+          <motion.div custom={1} variants={cardVariants} initial="hidden" animate="visible">
           <Card className="bg-primary text-primary-foreground border-transparent overflow-hidden relative">
             <div className="absolute top-0 right-0 p-4 opacity-10">
               <GraduationCap className="w-32 h-32" />
@@ -235,8 +253,10 @@ export default function Dashboard() {
               </Button>
             </CardContent>
           </Card>
+          </motion.div>
 
           {/* Upcoming Deadlines */}
+          <motion.div custom={2} variants={cardVariants} initial="hidden" animate="visible">
           <Card>
             <CardHeader className="pb-3 border-b border-border/50 flex flex-row items-center justify-between">
               <CardTitle className="text-base">Upcoming Deadlines</CardTitle>
@@ -276,6 +296,7 @@ export default function Dashboard() {
               )}
             </CardContent>
           </Card>
+          </motion.div>
 
         </div>
       </div>

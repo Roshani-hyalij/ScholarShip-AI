@@ -100,22 +100,24 @@ export default function Home() {
       <section className="py-12 border-y border-border bg-muted/30">
         <div className="container px-4 md:px-8 max-w-7xl mx-auto">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
-            <div className="space-y-2">
-              <Counter end={10000} suffix="+" />
-              <p className="text-sm font-medium text-muted-foreground">Scholarships</p>
-            </div>
-            <div className="space-y-2">
-              <Counter end={500} suffix="+" />
-              <p className="text-sm font-medium text-muted-foreground">Govt Schemes</p>
-            </div>
-            <div className="space-y-2">
-              <Counter end={1} suffix="M+" />
-              <p className="text-sm font-medium text-muted-foreground">Students Supported</p>
-            </div>
-            <div className="space-y-2">
-              <Counter end={28} />
-              <p className="text-sm font-medium text-muted-foreground">States Covered</p>
-            </div>
+            {[
+              { end: 10000, suffix: "+", label: "Scholarships" },
+              { end: 500, suffix: "+", label: "Govt Schemes" },
+              { end: 1, suffix: "M+", label: "Students Supported" },
+              { end: 28, suffix: "", label: "States Covered" },
+            ].map((stat, i) => (
+              <motion.div
+                key={stat.label}
+                className="space-y-2"
+                initial={{ opacity: 0, y: 16 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "-40px" }}
+                transition={{ duration: 0.4, delay: i * 0.09 }}
+              >
+                <Counter end={stat.end} suffix={stat.suffix} />
+                <p className="text-sm font-medium text-muted-foreground">{stat.label}</p>
+              </motion.div>
+            ))}
           </div>
         </div>
       </section>
@@ -189,10 +191,22 @@ export default function Home() {
       {/* FAQ */}
       <section className="py-20 md:py-32">
         <div className="container px-4 md:px-8 max-w-3xl mx-auto">
-          <div className="text-center mb-12">
+          <motion.div
+            className="text-center mb-12"
+            initial={{ opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-60px" }}
+            transition={{ duration: 0.4 }}
+          >
             <h2 className="text-3xl font-bold tracking-tight mb-4">Frequently Asked Questions</h2>
-          </div>
+          </motion.div>
           
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-60px" }}
+            transition={{ duration: 0.45, delay: 0.1 }}
+          >
           <Accordion type="single" collapsible className="w-full">
             <AccordionItem value="item-1">
               <AccordionTrigger className="text-lg font-medium">How do scholarships work?</AccordionTrigger>
@@ -219,6 +233,7 @@ export default function Home() {
               </AccordionContent>
             </AccordionItem>
           </Accordion>
+          </motion.div>
         </div>
       </section>
     </div>
