@@ -1,6 +1,6 @@
 import { Link, useLocation } from "wouter";
 import { useTheme } from "@/components/theme-provider";
-import { GraduationCap, Moon, Sun, Menu, UserCircle } from "lucide-react";
+import { GraduationCap, Moon, Sun, Menu } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
@@ -58,13 +58,6 @@ export function Navbar() {
             <span className="sr-only">Toggle theme</span>
           </Button>
 
-          <Button variant="outline" className="hidden md:flex items-center gap-2" asChild>
-            <Link href="/dashboard">
-              <UserCircle className="w-4 h-4" />
-              <span>Login</span>
-            </Link>
-          </Button>
-
           {/* Mobile Nav */}
           <Sheet open={isOpen} onOpenChange={setIsOpen}>
             <SheetTrigger asChild>
@@ -90,11 +83,6 @@ export function Navbar() {
                     {item.label}
                   </Link>
                 ))}
-                <div className="mt-4 pt-4 border-t">
-                  <Button className="w-full" asChild onClick={() => setIsOpen(false)}>
-                    <Link href="/dashboard">Login to Dashboard</Link>
-                  </Button>
-                </div>
               </div>
             </SheetContent>
           </Sheet>
